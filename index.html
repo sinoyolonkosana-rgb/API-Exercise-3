@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Arrays</title>
+<body>
+<h1>Book Genres</h1>
+<ul id="genre-list">
+<li>Loading...</li>
+</ul>
+
+<h1>Out of Stock Books</h1>
+<ul id="stock-list"></ul>
+
+<script>
+const API_URL = 'https://raw.githubusercontent.com/matthew-dean-brown/lifechoices_api/main/index.json';
+
+async function showData() {
+try {
+const response = await fetch(API_URL);
+const data = await response.json();
+const books = data.books;
+
+// Genres - no duplicates, using template literals
+const genres = [...new Set(books.map(book => book.genre))];
+const genreItems = genres.map(genre => `<li>${genre}</li>`).join('');
+document.getElementById('genre-list').innerHTML = genreItems;
+
+// Out of stock books
+const outOfStock = books.filter(book => book.available === 0);
+const stockItems = outOfStock.map(book => `<li>${book.title} - ${book.genre}</li>`).join('');
+document.getElementById('stock-list').innerHTML = stockItems;
+
+} catch (error) {
+document.getElementById('genre-list').innerHTML = `<li>Error: ${error.message}</li>`;
+console.log(error);
+}
+}
+
+showData();
+</script>
+</body>
+</html>
